@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>埼玉県 公営斎場検索 - 葬儀社実務用</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1a2744;--navy-light:#2a3a5c;--navy-dark:#0f1a30;
+  --gold:#b8964e;--gold-light:#d4b477;
+  --gray:#f5f5f3;--gray-mid:#e0ddd8;--gray-dark:#6b6b6b;
+  --white:#fff;--text:#2c2c2c;--text-light:#555;
+  --red:#c0392b;--green:#27713b;
+}
+body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--gray);color:var(--text);line-height:1.7;min-height:100vh}
+header{background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:var(--white);padding:28px 20px 24px;text-align:center;border-bottom:3px solid var(--gold)}
+header h1{font-size:1.5rem;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+header p{font-size:.85rem;color:var(--gold-light);letter-spacing:.05em}
+.container{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.search-box{background:var(--white);border-radius:10px;padding:28px 24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px}
+.search-box label{display:block;font-weight:700;font-size:.95rem;margin-bottom:12px;color:var(--navy)}
+.input-row{display:flex;gap:10px;align-items:stretch}
+.input-row input{flex:1;padding:12px 16px;border:2px solid var(--gray-mid);border-radius:8px;font-size:1rem;font-family:inherit;transition:border-color .2s}
+.input-row input:focus{outline:none;border-color:var(--gold)}
+.input-row button{padding:12px 28px;background:var(--navy);color:var(--white);border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap}
+.input-row button:hover{background:var(--navy-light)}
+.hint{font-size:.78rem;color:var(--gray-dark);margin-top:8px}
+.quick-list{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.quick-list button{padding:5px 12px;font-size:.78rem;background:var(--gray);border:1px solid var(--gray-mid);border-radius:20px;cursor:pointer;font-family:inherit;transition:all .15s}
+.quick-list button:hover{background:var(--gold-light);border-color:var(--gold);color:var(--navy-dark)}
+#results{min-height:100px}
+.result-card{background:var(--white);border-radius:10px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:16px;border-left:4px solid var(--navy)}
+.result-card.no-crematory{border-left-color:var(--red)}
+.result-municipality{font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:4px}
+.result-status{font-size:.82rem;padding:3px 10px;border-radius:12px;display:inline-block;margin-bottom:14px;font-weight:600}
+.result-status.ok{background:#e8f5e9;color:var(--green)}
+.result-status.none{background:#fdecea;color:var(--red)}
+.result-status.private-status{background:#fff8e1;color:#8d6e00}
+.saijo-item{background:var(--gray);border-radius:8px;padding:16px;margin-bottom:10px}
+.saijo-item:last-child{margin-bottom:0}
+.saijo-name{font-weight:700;font-size:1.02rem;color:var(--navy-dark);margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.saijo-badge{font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:600}
+.badge-crematory{background:var(--navy);color:var(--white)}
+.badge-hall{background:var(--gold);color:var(--white)}
+.badge-private{background:#ff9800;color:var(--white)}
+.saijo-detail{font-size:.85rem;color:var(--text-light);margin-bottom:3px;padding-left:2px}
+.saijo-detail a{color:var(--navy);text-decoration:none}
+.saijo-detail a:hover{text-decoration:underline}
+.saijo-members{font-size:.8rem;color:var(--gray-dark);margin-top:8px;padding:8px 12px;background:var(--white);border-radius:6px}
+.saijo-members strong{color:var(--text)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.detail-box{background:var(--white);border-radius:6px;padding:10px 12px;font-size:.82rem}
+.detail-box-title{font-weight:700;color:var(--navy);font-size:.78rem;margin-bottom:4px;border-bottom:1px solid var(--gray-mid);padding-bottom:3px}
+.detail-box .fee{font-size:1rem;font-weight:700;color:var(--navy-dark)}
+.detail-box .fee-label{font-size:.72rem;color:var(--gray-dark)}
+.detail-box .fee-non{font-size:.88rem;color:var(--red);font-weight:600}
+.hall-info{background:var(--white);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:.82rem}
+.hall-row{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dotted var(--gray-mid)}
+.hall-row:last-child{border-bottom:none}
+.avail-tag{font-size:.72rem;padding:2px 6px;border-radius:8px;font-weight:600}
+.avail-yes{background:#e8f5e9;color:var(--green)}
+.avail-no{background:#fdecea;color:var(--red)}
+.avail-cond{background:#fff8e1;color:#8d6e00}
+.note-box{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:14px 16px;margin-top:12px;font-size:.82rem;color:#6d5600}
+.all-list-section{background:var(--white);border-radius:10px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-top:24px}
+.all-list-section h2{font-size:1.1rem;color:var(--navy);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid var(--gray-mid)}
+.all-table{width:100%;border-collapse:collapse;font-size:.78rem}
+.all-table th{background:var(--navy);color:var(--white);padding:8px 6px;text-align:left;font-weight:600;position:sticky;top:0;white-space:nowrap}
+.all-table td{padding:7px 6px;border-bottom:1px solid var(--gray-mid);vertical-align:top}
+.all-table tr:hover td{background:#f0efe9}
+.tab-bar{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid var(--gray-mid)}
+.tab-btn{padding:10px 20px;background:var(--gray);border:none;border-bottom:3px solid transparent;font-size:.88rem;font-family:inherit;cursor:pointer;font-weight:600;color:var(--gray-dark);transition:all .2s;margin-bottom:-2px}
+.tab-btn.active{background:var(--white);color:var(--navy);border-bottom-color:var(--gold)}
+.tab-btn:hover:not(.active){background:var(--gray-mid)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--white);border-radius:8px;padding:16px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.stat-number{font-size:1.8rem;font-weight:700;color:var(--navy)}
+.stat-label{font-size:.75rem;color:var(--gray-dark);margin-top:2px}
+footer{text-align:center;padding:20px;font-size:.75rem;color:var(--gray-dark);border-top:1px solid var(--gray-mid);margin-top:10px}
+footer .warn{color:var(--red);font-weight:600}
+@media(max-width:600px){
+  header h1{font-size:1.2rem}
+  .input-row{flex-direction:column}
+  .input-row button{padding:14px}
+  .search-box{padding:20px 16px}
+  .result-card{padding:18px 16px}
+  .detail-grid{grid-template-columns:1fr}
+  .quick-list button{font-size:.72rem;padding:4px 10px}
+  .all-table{font-size:.7rem}
+  .all-table th,.all-table td{padding:5px 4px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  header{background:var(--navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .search-box,.tab-bar,.quick-list{display:none}
+  .tab-content{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>埼玉県 公営斎場検索</h1>
+  <p>現住所から市民料金で利用できる公営斎場を検索</p>
+</header>
+<div class="container">
+  <div class="search-box">
+    <label>お住まいの市区町村を入力してください</label>
+    <div class="input-row">
+      <input type="text" id="searchInput" list="municipalityList" placeholder="例：さいたま市、川越市、所沢市..." autocomplete="off">
+      <button onclick="doSearch()">検索</button>
+    </div>
+    <datalist id="municipalityList"></datalist>
+    <p class="hint">市区町村名を入力すると候補が表示されます。選択後「検索」を押してください。</p>
+    <div class="quick-list" id="quickList"></div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('search')">検索結果</button>
+    <button class="tab-btn" onclick="switchTab('alllist')">全斎場一覧</button>
+    <button class="tab-btn" onclick="switchTab('allmunicipality')">全市町村一覧</button>
+  </div>
+  <div id="tab-search" class="tab-content active">
+    <div id="results" style="margin-top:16px">
+      <div style="text-align:center;padding:40px 20px;color:var(--gray-dark)">上の検索欄に市区町村名を入力して検索してください</div>
+    </div>
+  </div>
+  <div id="tab-alllist" class="tab-content">
+    <div class="all-list-section" style="margin-top:16px">
+      <h2>埼玉県 公営斎場・火葬場 全一覧</h2>
+      <div class="stats" id="stats"></div>
+      <div style="overflow-x:auto"><table class="all-table" id="allTable">
+        <thead><tr><th>斎場名</th><th>式場</th><th>火葬料(税込)</th><th>組合外火葬</th><th>組合外式場</th><th>構成市町村</th></tr></thead>
+        <tbody id="allTableBody"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div id="tab-allmunicipality" class="tab-content">
+    <div class="all-list-section" style="margin-top:16px">
+      <h2>市町村別 利用可能斎場一覧</h2>
+      <div style="overflow-x:auto"><table class="all-table" id="munTable">
+        <thead><tr><th>市町村名</th><th>利用可能な公営斎場</th><th>火葬料(税込)</th><th>状況</th></tr></thead>
+        <tbody id="munTableBody"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+<footer>
+  <p class="warn">※ 本データは各公式サイト・埼玉県公式情報を基に作成していますが、最新の正確な情報は各斎場・各自治体にご確認ください。</p>
+  <p style="margin-top:6px">葬儀社実務用 公営斎場検索ツール</p>
+</footer>
+<script>
+const D=[
+{id:1,name:"さいたま市浦和斎場",addr:"さいたま市桜区大字下大久保1523-1",op:"さいたま市",tp:"public",fac:["c","h"],mun:["さいたま市"],
+ halls:[{n:"第1葬祭場",s:100},{n:"第2葬祭場",s:75},{n:"第3葬祭場",s:75}],
+ fee:{m:7000,nm:56000},hallNm:"no",cremNm:"yes",
+ note:""},
+{id:2,name:"さいたま市大宮聖苑",addr:"さいたま市見沼区染谷2-350-1",op:"さいたま市",tp:"public",fac:["c"],mun:["さいたま市"],
+ halls:[],fee:{m:7000,nm:56000},hallNm:"-",cremNm:"yes",
+ note:"火葬場のみ（式場なし）"},
+{id:3,name:"ひかり会館",addr:"さいたま市中央区本町東5-13-29",op:"さいたま市",tp:"public",fac:["h"],mun:["さいたま市"],
+ halls:[],fee:{m:null,nm:null},hallNm:"-",cremNm:"-",
+ note:"式場のみ（火葬場なし）"},
+{id:4,name:"思い出の里会館",addr:"さいたま市見沼区大谷600",op:"さいたま市",tp:"public",fac:["h"],mun:["さいたま市"],
+ halls:[],fee:{m:null,nm:null},hallNm:"-",cremNm:"-",
+ note:"式場のみ（火葬場なし）・思い出の里市営霊園内"},
+{id:5,name:"川口市めぐりの森",addr:"川口市大字新井宿430-1",op:"川口市",tp:"public",fac:["c"],mun:["川口市"],
+ halls:[],fee:{m:30000,nm:100000},hallNm:"-",cremNm:"yes",
+ note:"火葬専用施設（式場なし）"},
+{id:6,name:"川越市斎場・市民聖苑やすらぎのさと",addr:"川越市大字小仙波867-1",op:"川越市",tp:"public",fac:["c","h"],mun:["川越市"],
+ halls:[{n:"第1・2式場",s:150},{n:"第3・4式場",s:60},{n:"第5式場",s:100},{n:"第6式場",s:30},{n:"小式場1・2",s:30}],
+ fee:{m:0,nm:48000},hallNm:"cond",cremNm:"yes",
+ note:"火葬料金は市民無料。式場は故人or喪主が市民の場合利用可。"},
+{id:7,name:"所沢市斎場",addr:"所沢市北原町1282",op:"所沢市",tp:"public",fac:["c","h"],mun:["所沢市"],
+ halls:[{n:"第1式場",s:85},{n:"第2式場",s:50},{n:"第3式場",s:50},{n:"第5式場",s:40}],
+ fee:{m:5000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:""},
+{id:8,name:"広域飯能斎場",addr:"飯能市大字飯能948-3",op:"広域飯能斎場組合（飯能市・狭山市・日高市）",tp:"public",fac:["c","h"],mun:["飯能市","狭山市","日高市"],
+ halls:[{n:"葬祭場",s:48}],
+ fee:{m:5000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:"式場:組合内25,000円/組合外50,000円(2日間)"},
+{id:9,name:"入間東部広域斎場 しののめの里",addr:"富士見市下南畑70-1",op:"入間東部地区事務組合",tp:"public",fac:["c","h"],mun:["富士見市","ふじみ野市","三芳町"],
+ halls:[{n:"第1式場",s:80},{n:"第2式場",s:40},{n:"第3式場",s:120}],
+ fee:{m:10000,nm:80000},hallNm:"no",cremNm:"yes",
+ note:""},
+{id:10,name:"上尾伊奈斎場つつじ苑",addr:"上尾市大字瓦葺150",op:"上尾市・伊奈町",tp:"public",fac:["c","h"],mun:["上尾市","伊奈町"],
+ halls:[{n:"第1式場",s:60},{n:"第2式場",s:80},{n:"第3式場",s:150}],
+ fee:{m:7000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:""},
+{id:11,name:"県央みずほ斎場",addr:"鴻巣市境1143",op:"県央みずほ広域事務組合",tp:"public",fac:["c","h"],mun:["鴻巣市","桶川市","北本市"],
+ halls:[{n:"第1式場",s:120},{n:"第2式場",s:80}],
+ fee:{m:7000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:"式場:管外は管内の2倍料金"},
+{id:12,name:"越谷市斎場",addr:"越谷市大字増林3989-1",op:"越谷市",tp:"public",fac:["c","h"],mun:["越谷市","吉川市","松伏町"],
+ halls:[{n:"第1〜第4式場(各)",s:80}],
+ fee:{m:10000,nm:80000},hallNm:"no",cremNm:"yes",
+ note:"式場4室。第3・4連結で160名可。式場150,000円/室。"},
+{id:13,name:"埼葛斎場",addr:"春日部市内牧1431",op:"埼葛斎場組合",tp:"public",fac:["c","h"],mun:["春日部市","蓮田市","白岡市","杉戸町"],
+ halls:[{n:"式場",s:100}],
+ fee:{m:10000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:""},
+{id:14,name:"メモリアルトネ",addr:"加須市川口4-3-5",op:"広域利根斎場組合（加須市・久喜市・幸手市・宮代町）",tp:"public",fac:["c","h"],mun:["加須市","久喜市","幸手市","宮代町"],
+ halls:[{n:"大式場",s:100},{n:"小式場",s:50}],
+ fee:{m:10000,nm:50000},hallNm:"yes",cremNm:"yes",
+ note:"式場:組合外は組合内の2倍料金"},
+{id:15,name:"三郷市斎場",addr:"三郷市茂田井15",op:"三郷市",tp:"public",fac:["c","h"],mun:["三郷市","八潮市"],
+ halls:[{n:"本館式場",s:90},{n:"新館式場(各)",s:30}],
+ fee:{m:5000,nm:80000},hallNm:"no",cremNm:"yes",
+ note:"式場3室(本館1+新館2)。式場は市民のみ利用可。"},
+{id:16,name:"東松山斎場",addr:"東松山市松山町2-8-32",op:"比企広域市町村圏組合",tp:"public",fac:["c","h"],mun:["東松山市","滑川町","嵐山町","小川町","川島町","吉見町","ときがわ町","東秩父村"],
+ halls:[{n:"第1葬祭場",s:105},{n:"第2葬祭場",s:80}],
+ fee:{m:10000,nm:48000},hallNm:"yes",cremNm:"yes",
+ note:""},
+{id:17,name:"越生斎場",addr:"入間郡越生町大字鹿下338-6",op:"広域静苑組合（越生町・毛呂山町・鶴ヶ島市・鳩山町・坂戸市）",tp:"public",fac:["c"],mun:["越生町","毛呂山町","鶴ヶ島市","鳩山町","坂戸市"],
+ halls:[],fee:{m:10000,nm:80000},hallNm:"-",cremNm:"yes",
+ note:"火葬場のみ（式場なし）。待合室6室あり。"},
+{id:18,name:"秩父斎場",addr:"秩父市大宮5361-2",op:"秩父広域市町村圏組合",tp:"public",fac:["c","h"],mun:["秩父市","横瀬町","皆野町","長瀞町","小鹿野町"],
+ halls:[{n:"式場(4室・各)",s:"30〜100"}],
+ fee:{m:10000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:"式場4室（30〜100名対応）"},
+{id:19,name:"メモリアル彩雲",addr:"熊谷市円光2-9-40",op:"熊谷市",tp:"public",fac:["c","h"],mun:["熊谷市"],
+ halls:[{n:"第1式場",s:100},{n:"第2式場",s:50}],
+ fee:{m:10000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:"式場:市民外は市民の3倍料金"},
+{id:20,name:"深丘園",addr:"深谷市山河397-1",op:"深谷市",tp:"public",fac:["c"],mun:["深谷市"],
+ halls:[],fee:{m:7000,nm:100000},hallNm:"-",cremNm:"yes",
+ note:"火葬場のみ。小ホール(20名以下)あり。"},
+{id:21,name:"こだま聖苑",addr:"児玉郡美里町大字木部537-4",op:"児玉郡市広域市町村圏組合",tp:"public",fac:["c","h"],mun:["本庄市","美里町","神川町","上里町"],
+ halls:[{n:"式場",s:100}],
+ fee:{m:7000,nm:60000},hallNm:"yes",cremNm:"yes",
+ note:"式場:組合外は組合内の2倍料金"},
+{id:22,name:"行田市斎場",addr:"行田市大字佐間1751",op:"行田市",tp:"public",fac:["c","h"],mun:["行田市"],
+ halls:[{n:"式場(2室・各)",s:60}],
+ fee:{m:7000,nm:50000},hallNm:"yes",cremNm:"yes",
+ note:"式場2室。式場:市民外は約2倍料金。"},
+{id:23,name:"羽生市斎場",addr:"羽生市東3-42-2",op:"羽生市",tp:"public",fac:["c"],mun:["羽生市"],
+ halls:[],fee:{m:1000,nm:45000},hallNm:"-",cremNm:"yes",
+ note:"火葬場のみ（式場なし）。火葬炉3基。"},
+{id:24,name:"谷塚斎場",addr:"草加市瀬崎町4-6-36",op:"聖典株式会社（民営・草加市設置許可）",tp:"private",fac:["c","h"],mun:["草加市"],
+ halls:[{n:"東館式場(各)",s:60},{n:"西館式場(各)",s:50},{n:"南館式場",s:40},{n:"北館式場(各)",s:50},{n:"星館式場",s:24}],
+ fee:{m:59600,nm:74000},hallNm:"yes",cremNm:"yes",
+ note:"民営火葬場。式場11室。市民葬59,600円/一般74,000円。"},
+{id:25,name:"瑞穂斎場",addr:"東京都西多摩郡瑞穂町大字富士山栗原新田244",op:"瑞穂斎場組合（瑞穂町・福生市・羽村市・入間市・武蔵村山市）",tp:"public",fac:["c","h"],mun:["入間市"],
+ halls:[{n:"大ホール",s:150},{n:"中ホール",s:70},{n:"小ホール",s:40}],
+ fee:{m:0,nm:80000},hallNm:"yes",cremNm:"yes",
+ note:"東京都瑞穂町所在。組合内は火葬料無料。式場:組合外は2倍料金。"},
+{id:26,name:"朝霞市斎場",addr:"朝霞市大字溝沼1259-1",op:"朝霞市",tp:"public",fac:["h"],mun:["朝霞市"],
+ halls:[],fee:{m:null,nm:null},hallNm:"-",cremNm:"-",
+ note:"式場のみ（火葬場なし）"},
+{id:27,name:"新座市営墓園斎場",addr:"新座市新塚5061-13",op:"新座市",tp:"public",fac:["h"],mun:["新座市"],
+ halls:[],fee:{m:null,nm:null},hallNm:"-",cremNm:"-",
+ note:"式場のみ（火葬場なし）・市営墓園内"}
+];
+
+const NO_CREM={
+ "朝霞市":"4市共用火葬場を計画中（令和5年度〜）。現在は浦和斎場等を市民外料金で利用。",
+ "志木市":"4市共用火葬場を計画中（令和5年度〜）。現在は浦和斎場等を市民外料金で利用。",
+ "和光市":"4市共用火葬場を計画中（令和5年度〜）。現在は浦和斎場等を市民外料金で利用。",
+ "新座市":"4市共用火葬場を計画中（令和5年度〜）。現在は浦和斎場等を市民外料金で利用。",
+ "戸田市":"公営火葬場なし。浦和斎場・戸田葬祭場（民営）等を利用。",
+ "蕨市":"公営火葬場なし。浦和斎場・戸田葬祭場（民営）等を利用。",
+ "寄居町":"公営火葬場なし。深丘園（深谷市）・メモリアル彩雲（熊谷市）等を市民外料金で利用。"
+};
+
+const MUNS=[
+ "さいたま市","川越市","熊谷市","川口市","行田市","秩父市","所沢市","飯能市",
+ "加須市","本庄市","東松山市","春日部市","狭山市","羽生市","鴻巣市","深谷市",
+ "上尾市","草加市","越谷市","蕨市","戸田市","入間市","朝霞市","志木市",
+ "和光市","新座市","桶川市","久喜市","北本市","八潮市","富士見市","三郷市",
+ "蓮田市","坂戸市","幸手市","鶴ヶ島市","日高市","吉川市","ふじみ野市","白岡市",
+ "伊奈町","三芳町","毛呂山町","越生町","滑川町","嵐山町","小川町","川島町",
+ "吉見町","鳩山町","ときがわ町","横瀬町","皆野町","長瀞町","小鹿野町","東秩父村",
+ "美里町","神川町","上里町","寄居町","宮代町","杉戸町","松伏町"
+];
+
+function yen(v){if(v===null||v===undefined)return"-";if(v===0)return"無料";return v.toLocaleString()+"円";}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function availTag(v){
+  if(v==="yes")return'<span class="avail-tag avail-yes">可</span>';
+  if(v==="no")return'<span class="avail-tag avail-no">不可</span>';
+  if(v==="cond")return'<span class="avail-tag avail-cond">条件付</span>';
+  return'<span style="color:var(--gray-dark);font-size:.75rem">-</span>';
+}
+
+function init(){
+  const dl=document.getElementById("municipalityList");
+  MUNS.forEach(m=>{const o=document.createElement("option");o.value=m;dl.appendChild(o);});
+  const ql=document.getElementById("quickList");
+  ["さいたま市","川口市","川越市","所沢市","越谷市","春日部市","草加市","熊谷市","朝霞市","戸田市","入間市","狭山市","上尾市","新座市","三郷市","富士見市"].forEach(m=>{
+    const b=document.createElement("button");b.textContent=m;
+    b.onclick=()=>{document.getElementById("searchInput").value=m;doSearch();};ql.appendChild(b);
+  });
+  buildAll();buildMun();buildStats();
+  document.getElementById("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
+}
+
+function doSearch(){
+  const input=document.getElementById("searchInput").value.trim();
+  const res=document.getElementById("results");
+  switchTab("search");
+  if(!input){res.innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--gray-dark)">市区町村名を入力してください</div>';return;}
+  const mun=MUNS.find(m=>m===input||input.includes(m)||m.includes(input));
+  if(!mun){res.innerHTML=`<div class="result-card no-crematory"><div class="result-municipality">${esc(input)}</div><p style="color:var(--red)">該当する市区町村が見つかりません。埼玉県内の市区町村名を正確に入力してください。</p></div>`;return;}
+  const matched=D.filter(s=>s.mun.includes(mun));
+  const crems=matched.filter(s=>s.fac.includes("c"));
+  const halls=matched.filter(s=>s.fac.includes("h")&&!s.fac.includes("c"));
+  const noInfo=NO_CREM[mun];
+  let h="";
+  h+=`<div class="result-card${crems.length===0&&noInfo?" no-crematory":""}">`;
+  h+=`<div class="result-municipality">${esc(mun)} の方</div>`;
+  if(crems.length>0){
+    const pub=crems.some(s=>s.tp==="public");
+    if(pub)h+=`<span class="result-status ok">市民料金で利用可能な公営火葬場あり</span>`;
+    else h+=`<span class="result-status private-status">民営火葬場（市民料金区分あり）</span>`;
+  }else{h+=`<span class="result-status none">管轄の公営火葬場なし</span>`;}
+  if(crems.length>0){h+=`<h3 style="font-size:.9rem;color:var(--navy);margin:14px 0 10px;font-weight:700">利用可能な火葬場</h3>`;crems.forEach(s=>{h+=renderItem(s);});}
+  if(halls.length>0){h+=`<h3 style="font-size:.9rem;color:var(--navy);margin:14px 0 10px;font-weight:700">利用可能な公営式場（火葬場なし）</h3>`;halls.forEach(s=>{h+=renderItem(s);});}
+  if(noInfo)h+=`<div class="note-box"><strong>備考：</strong>${esc(noInfo)}</div>`;
+  h+=`</div>`;res.innerHTML=h;
+}
+
+function renderItem(s){
+  let h=`<div class="saijo-item"><div class="saijo-name">${esc(s.name)}`;
+  if(s.fac.includes("c")&&s.fac.includes("h"))h+=`<span class="saijo-badge badge-crematory">火葬場</span><span class="saijo-badge badge-hall">式場</span>`;
+  else if(s.fac.includes("c"))h+=`<span class="saijo-badge badge-crematory">火葬場</span>`;
+  else h+=`<span class="saijo-badge badge-hall">式場のみ</span>`;
+  if(s.tp==="private")h+=`<span class="saijo-badge badge-private">民営</span>`;
+  h+=`</div>`;
+  h+=`<div class="saijo-detail">📍 ${esc(s.addr)} <a href="https://www.google.com/maps/search/${encodeURIComponent(s.addr)}" target="_blank" rel="noopener">[地図]</a></div>`;
+  h+=`<div class="saijo-detail">🏢 ${esc(s.op)}</div>`;
+  if(s.note)h+=`<div class="saijo-detail" style="color:#8d6e00">⚠ ${esc(s.note)}</div>`;
+  if(s.fac.includes("c")){
+    h+=`<div class="detail-grid">`;
+    h+=`<div class="detail-box"><div class="detail-box-title">火葬料金（組合員）</div><div class="fee">${yen(s.fee.m)}</div><div class="fee-label">12歳以上1体</div></div>`;
+    h+=`<div class="detail-box"><div class="detail-box-title">火葬料金（組合員外）</div><div class="fee-non">${yen(s.fee.nm)}</div><div class="fee-label">12歳以上1体</div></div>`;
+    h+=`</div>`;
+    h+=`<div style="display:flex;gap:16px;margin-top:8px;font-size:.82rem">`;
+    h+=`<div>組合員外の火葬利用：${availTag(s.cremNm)}</div>`;
+    if(s.fac.includes("h"))h+=`<div>組合員外の式場利用：${availTag(s.hallNm)}</div>`;
+    h+=`</div>`;
+  }
+  if(s.halls&&s.halls.length>0){
+    h+=`<div class="hall-info"><div class="detail-box-title">式場情報（${s.halls.length}${s.halls.length>1?"室〜":"室"}）</div>`;
+    s.halls.forEach(hall=>{
+      h+=`<div class="hall-row"><span>${esc(hall.n)}</span><span style="font-weight:600">${typeof hall.s==="number"?hall.s+"席":hall.s+"席"}</span></div>`;
+    });
+    h+=`</div>`;
+  }
+  if(s.mun.length>1)h+=`<div class="saijo-members"><strong>構成市町村（市民料金適用）：</strong>${s.mun.map(esc).join("、")}</div>`;
+  h+=`</div>`;return h;
+}
+
+function buildAll(){
+  const tb=document.getElementById("allTableBody");
+  const crems=D.filter(s=>s.fac.includes("c"));
+  const honly=D.filter(s=>!s.fac.includes("c"));
+  let h="";
+  crems.forEach(s=>{
+    const hallInfo=s.halls.length>0?s.halls.map(x=>x.n+":"+x.s+"席").join(" / "):"なし";
+    h+=`<tr>
+      <td style="font-weight:600">${esc(s.name)}${s.tp==="private"?' <span class="saijo-badge badge-private">民営</span>':""}</td>
+      <td>${hallInfo}</td>
+      <td><strong>${yen(s.fee.m)}</strong><br><span style="color:var(--red);font-size:.72rem">外:${yen(s.fee.nm)}</span></td>
+      <td>${availTag(s.cremNm)}</td>
+      <td>${s.fac.includes("h")?availTag(s.hallNm):"-"}</td>
+      <td style="font-size:.72rem">${s.mun.map(esc).join("、")}</td>
+    </tr>`;
+  });
+  if(honly.length>0){
+    h+=`<tr><td colspan="6" style="background:var(--gray-mid);font-weight:700;font-size:.78rem;padding:6px 8px">公営式場（火葬場なし）</td></tr>`;
+    honly.forEach(s=>{
+      h+=`<tr><td>${esc(s.name)}</td><td>-</td><td>-</td><td>-</td><td>-</td><td style="font-size:.72rem">${s.mun.map(esc).join("、")}</td></tr>`;
+    });
+  }
+  tb.innerHTML=h;
+}
+
+function buildMun(){
+  const tb=document.getElementById("munTableBody");
+  let h="";
+  MUNS.forEach(m=>{
+    const matched=D.filter(s=>s.mun.includes(m)&&s.fac.includes("c"));
+    const halls=D.filter(s=>s.mun.includes(m)&&!s.fac.includes("c"));
+    const noInfo=NO_CREM[m];
+    let names=matched.map(s=>{let l=s.name;if(s.tp==="private")l+="(民営)";return l;});
+    if(halls.length>0)names=names.concat(halls.map(s=>s.name+"(式場のみ)"));
+    const feeStr=matched.length>0?matched.map(s=>yen(s.fee.m)).join(" / "):"-";
+    let status="";
+    if(matched.length>0&&matched.some(s=>s.tp==="public"))status='<span style="color:var(--green);font-weight:600">◎</span>';
+    else if(matched.length>0)status='<span style="color:#8d6e00;font-weight:600">△</span>';
+    else status='<span style="color:var(--red);font-weight:600">✕</span>';
+    h+=`<tr>
+      <td style="cursor:pointer;color:var(--navy);font-weight:600;white-space:nowrap" onclick="document.getElementById('searchInput').value='${m}';doSearch();">${esc(m)}</td>
+      <td>${names.length>0?names.map(esc).join("、"):(noInfo?'<span style="font-size:.72rem;color:var(--gray-dark)">'+esc(noInfo).substring(0,30)+'…</span>':"-")}</td>
+      <td style="white-space:nowrap">${feeStr}</td>
+      <td>${status}</td>
+    </tr>`;
+  });
+  tb.innerHTML=h;
+}
+
+function buildStats(){
+  const cc=D.filter(s=>s.fac.includes("c")&&s.tp==="public").length;
+  const pc=D.filter(s=>s.tp==="private").length;
+  const hc=D.filter(s=>!s.fac.includes("c")).length;
+  const cm=new Set();D.filter(s=>s.fac.includes("c")).forEach(s=>s.mun.forEach(m=>cm.add(m)));
+  document.getElementById("stats").innerHTML=`
+    <div class="stat-card"><div class="stat-number">${cc}</div><div class="stat-label">公営火葬場</div></div>
+    <div class="stat-card"><div class="stat-number">${pc}</div><div class="stat-label">民営火葬場</div></div>
+    <div class="stat-card"><div class="stat-number">${hc}</div><div class="stat-label">式場のみ</div></div>
+    <div class="stat-card"><div class="stat-number">${cm.size}<span style="font-size:.9rem;font-weight:400">/${MUNS.length}</span></div><div class="stat-label">市町村カバー</div></div>`;
+}
+
+function switchTab(t){
+  document.querySelectorAll(".tab-btn").forEach((b,i)=>{
+    b.classList.toggle("active",["search","alllist","allmunicipality"][i]===t);
+  });
+  document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));
+  document.getElementById("tab-"+t).classList.add("active");
+}
+
+init();
+</script>
+</body>
+</html>
